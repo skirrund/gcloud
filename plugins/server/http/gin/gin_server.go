@@ -20,8 +20,6 @@ import (
 	"github.com/skirrund/gcloud/server/http/cookie"
 	"github.com/skirrund/gcloud/tracer"
 	uValidator "github.com/skirrund/gcloud/utils/validator"
-	"golang.org/x/net/http2"
-	"golang.org/x/net/http2/h2c"
 
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
@@ -89,16 +87,22 @@ func (server *Server) Run(graceful ...func()) {
 		Handler:      server.Srv.Handler(),
 		ReadTimeout:  4 * time.Minute,
 		WriteTimeout: 4 * time.Minute,
+		Protocols:    new(http.Protocols),
 	}
+	srv.Protocols.SetHTTP1(true)
 	if server.Options.H2C {
-		h2s := &http2.Server{}
+		srv.Protocols.SetUnencryptedHTTP2(true)
+		http2Cfg := &http.HTTP2Config{}
+		//h2s := &http2.Server{}
 		if server.Options.MaxConcurrentStreams > 0 {
-			h2s.MaxConcurrentStreams = server.Options.MaxConcurrentStreams
+			http2Cfg.MaxConcurrentStreams = int(server.Options.MaxConcurrentStreams)
+			//h2s.MaxConcurrentStreams = server.Options.MaxConcurrentStreams
 		} else {
-			h2s.MaxConcurrentStreams = 256
+			http2Cfg.MaxConcurrentStreams = 256
 		}
-		h2s.IdleTimeout = 15 * time.Second
-		srv.Handler = h2c.NewHandler(server.Srv, h2s)
+		srv.IdleTimeout = 15 * time.Second
+		//srv.Handler = h2c.NewHandler(server.Srv, h2s)
+		srv.HTTP2 = http2Cfg
 	}
 
 	bodySize := server.Options.MaxRequestBodySize

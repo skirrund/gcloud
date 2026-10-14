@@ -19,7 +19,6 @@ import (
 	"github.com/skirrund/gcloud/server/request"
 	gResp "github.com/skirrund/gcloud/server/response"
 	"github.com/skirrund/gcloud/tracer"
-	"golang.org/x/net/http2"
 )
 
 const (
@@ -29,7 +28,7 @@ const (
 
 var defaultTransport *http.Transport
 
-//var h2cTransport *http2.Transport
+// var h2cTransport *http2.Transport
 var transporth2c *http.Transport
 
 type NetHttpClient struct {
@@ -83,13 +82,18 @@ func init() {
 			KeepAlive: 30 * time.Second,
 		}).DialContext,
 	}
-	protos := &http.Protocols{}
+	protos := new(http.Protocols)
+	//protos.SetHTTP1(true)
+	//protos.SetHTTP2(true)
 	protos.SetUnencryptedHTTP2(true)
 	transporth2c.Protocols = protos
-	h2cTransport, _ := http2.ConfigureTransports(transporth2c)
-	h2cTransport.ReadIdleTimeout = 5 * time.Second
-	h2cTransport.IdleConnTimeout = 20 * time.Second
-	h2cTransport.AllowHTTP = true
+	transporth2c.HTTP2 = &http.HTTP2Config{
+		SendPingTimeout: 5 * time.Second,
+	}
+	// h2cTransport, _ := http2.ConfigureTransports(transporth2c)
+	// h2cTransport.ReadIdleTimeout = 5 * time.Second
+	// h2cTransport.IdleConnTimeout = 20 * time.Second
+	// h2cTransport.AllowHTTP = true
 	// h2cTransport = &http2.Transport{
 	// 	TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 	// 	ReadIdleTimeout: 5 * time.Second,
