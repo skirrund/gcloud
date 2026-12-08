@@ -75,7 +75,7 @@ func init() {
 		// 4. 强制尝试 HTTP/2
 		ForceAttemptHTTP2: true,
 		// 6. 其他基础配置
-		ResponseHeaderTimeout: 30 * time.Second,
+		// ResponseHeaderTimeout: 30 * time.Second,
 		ExpectContinueTimeout: 1 * time.Second,
 		DialTLSContext: (&net.Dialer{
 			Timeout:   3 * time.Second,
